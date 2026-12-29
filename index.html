@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classic Boat Connection: parts for classic wooden boats (design concept)</title>
+<meta name="description" content="Design concept by MossByte Agency for a Classic Boat Connection website with a searchable parts catalog.">
+<!-- Concept only: keep it out of search results so it never competes with classicboatconnection.com -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0C1C31">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230C1C31'/%3E%3Cpath d='M8 26V6l17 6.5L8 19' fill='%23CBA052'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-sans: "Source Sans 3", system-ui, sans-serif;
+    --font-display: "Jost", "Century Gothic", system-ui, sans-serif;
+    --color-deep: #0C1C31;      /* night navy: page chrome, body text */
+    --color-navy: #17324F;      /* navy: panels, links */
+    --color-cream: #F7F0E0;     /* warm cream: page */
+    --color-paper: #FFFCF5;     /* lighter cream: fields, lists */
+    --color-brass: #CBA052;     /* brass on navy */
+    --color-brass-dark: #7D5A18;/* brass on cream */
+    --color-mahogany: #6E2A16;  /* primary action */
+    --color-rule: #DCCFB0;
+    --color-error: #A3211B;     /* form errors only */
+  }
+  @layer base {
+    html { scroll-behavior: smooth; }
+    main section[id], #results, #askForm { scroll-margin-top: 5.5rem; }
+    #ask h2 { scroll-margin-top: 8rem; }
+    body { @apply bg-cream font-sans text-lg text-deep antialiased; }
+    h1, h2, h3 { @apply font-display font-medium text-balance; }
+    button, select { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--color-navy); outline-offset: 3px; }
+    .on-dark :focus-visible { outline-color: var(--color-brass); }
+    .off-dark :focus-visible { outline-color: var(--color-navy); }
+  }
+  @utility wrap { @apply mx-auto w-full max-w-[1260px] px-5 sm:px-8; }
+  @utility btn { @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-sm px-6 text-lg font-semibold transition-colors; }
+  @utility field { @apply min-h-12 w-full rounded-sm border border-deep/45 bg-paper px-3.5 text-lg text-deep; }
+  @utility h-section { @apply text-4xl leading-[1.08] tracking-[-.015em] sm:text-5xl; }
+</style>
+<style>
+  .icon { width: 1.2em; height: 1.2em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Hero photo melts into the navy instead of ending at an edge */
+  .hero-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, #0C1C31 2%, rgb(12 28 49 / 0) 45%); }
+  @media (min-width: 1024px) {
+    .hero-photo::after { background: linear-gradient(to right, #0C1C31 1%, rgb(12 28 49 / .72) 16%, rgb(12 28 49 / 0) 46%), linear-gradient(to top, rgb(12 28 49 / .55), rgb(12 28 49 / 0) 30%); }
+  }
+
+  /* Mobile menu slides over the page */
+  #menu { max-height: calc(100dvh - 7rem); overflow-y: auto; visibility: hidden; clip-path: inset(0 0 100% 0); transition: clip-path .18s ease-in, visibility 0s .18s; }
+  #menu.open { visibility: visible; clip-path: inset(0); transition: clip-path .26s cubic-bezier(.2,.7,.2,1); }
+  #menuBtn path { transform-origin: center; transform-box: fill-box; transition: transform .22s ease, opacity .12s ease; }
+  #menuBtn[aria-expanded="true"] path:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  #menuBtn[aria-expanded="true"] path:nth-child(2) { opacity: 0; }
+  #menuBtn[aria-expanded="true"] path:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+  /* Points on the boat */
+  .spot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid; place-items: center; }
+  .spot i { width: 20px; height: 20px; border-radius: 50%; background: #CBA052; border: 3px solid #0C1C31; box-shadow: 0 0 0 2px #CBA052; transition: scale .2s ease, background-color .2s ease; }
+  .spot:hover i, .spot[aria-pressed="true"] i { scale: 1.35; background: #FFFCF5; }
+  .spot b { position: absolute; top: 50%; translate: 0 -50%; left: 40px; white-space: nowrap; padding: 3px 10px; border-radius: 2px; background: #0C1C31; color: #FFFCF5; font-size: 1rem; font-weight: 600; pointer-events: none; opacity: 0; transition: opacity .16s ease; }
+  .spot.flip b { left: auto; right: 40px; }
+  .spot:hover b, .spot:focus-visible b, .spot[aria-pressed="true"] b { opacity: 1; }
+  .spot:hover, .spot:focus-visible { z-index: 2; }
+  .cat:hover { background: #F1E4C4; }
+  .cat[aria-pressed="true"] { background: #0C1C31; color: #FFFCF5; }
+  .finder :focus-visible { outline-offset: -3px; }
+  .finder .cat[aria-pressed="true"]:focus-visible { outline-color: #CBA052; }
+  mark { background: #F0D79A; color: inherit; border-radius: 1px; }
+
+  #suggest { opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .15s ease, transform .15s ease, visibility 0s .15s; }
+  #suggest.open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  #suggest [aria-selected="true"] { background: #F1E4C4; }
+
+  dialog::backdrop { background: rgb(12 28 49 / .72); }
+  dialog[open] { animation: rise .24s cubic-bezier(.2,.7,.2,1); }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto !important; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-page" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+</svg>
+
+<a href="#parts" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-paper focus:px-4 focus:py-3">Skip to parts search</a>
+<p class="bg-brass px-5 py-2 text-center text-base text-deep">Design concept by <strong>MossByte Agency</strong> for Classic Boat Connection. Parts shown are samples. Nothing here can be ordered, paid for or sent.</p>
+
+<header class="on-dark sticky top-0 z-30 bg-deep text-paper">
+  <div class="wrap flex min-h-[72px] items-center justify-between gap-5">
+    <a href="#top" class="font-display text-xl font-medium leading-tight sm:text-2xl">Classic Boat Connection</a>
+    <nav aria-label="Main" class="hidden items-center gap-7 text-lg lg:flex">
+      <a class="py-2 underline-offset-8 hover:underline" href="#parts">Find a part</a>
+      <a class="py-2 underline-offset-8 hover:underline" href="#ask">Ask our staff</a>
+      <a class="py-2 underline-offset-8 hover:underline" href="#catalog">Catalog</a>
+      <a class="py-2 underline-offset-8 hover:underline" href="#contact">Contact</a>
+    </nav>
+    <div class="flex items-center gap-2">
+      <a class="btn min-h-11 px-3 text-brass hover:text-paper sm:px-4" href="tel:+15073448024" aria-label="Call 507-344-8024"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span class="hidden sm:inline">507-344-8024</span></a>
+      <button id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu" title="Open menu" class="-mr-2.5 inline-flex size-11 items-center justify-center text-xl lg:hidden"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
+    </div>
+  </div>
+  <nav id="menu" aria-label="Mobile" class="absolute inset-x-0 top-full border-t border-paper/20 bg-deep lg:hidden">
+    <div class="wrap grid py-3 text-xl">
+      <a class="py-2.5" href="#parts">Find a part</a>
+      <a class="py-2.5" href="#ask">Ask our staff</a>
+      <a class="py-2.5" href="#catalog">Catalog</a>
+      <a class="py-2.5" href="#contact">Contact</a>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="on-dark relative bg-deep text-paper">
+    <div class="hero-photo relative h-[330px] sm:h-[420px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[64%]">
+      <img src="assets/photos/foredeck.jpg" alt="Varnished mahogany foredeck of a classic boat, beaded with rain, with a chrome searchlight" class="size-full object-cover object-[50%_62%] lg:object-[50%_70%]" fetchpriority="high">
+    </div>
+    <div class="wrap relative -mt-16 pb-16 lg:mt-0 lg:flex lg:min-h-[690px] lg:flex-col lg:justify-center lg:py-20">
+      <h1 class="max-w-[11ch] text-[2.75rem] leading-[1.02] tracking-[-.02em] sm:text-6xl lg:text-[5rem]">Find the right parts for your classic boat.</h1>
+      <p class="mt-6 max-w-[42ch] text-xl leading-relaxed">Search restoration parts and supplies for vintage wooden boats. If you can't find it, our staff will help you track it down.</p>
+      <form id="heroSearch" role="search" class="relative mt-8 max-w-[620px]">
+        <label for="heroQ" class="mb-2 block font-semibold">Part name or number</label>
+        <div class="flex gap-2">
+          <input id="heroQ" type="search" class="field min-h-14 min-w-0 flex-1 border-transparent" placeholder="e.g. water pump" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
+          <button class="btn min-h-14 shrink-0 bg-brass px-5 text-deep hover:bg-paper sm:px-7"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Search</button>
+        </div>
+        <ul id="suggest" role="listbox" aria-label="Matching parts" class="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-sm border border-rule bg-paper text-deep shadow-[0_14px_30px_rgb(0_0_0/.35)]"></ul>
+      </form>
+    </div>
+  </section>
+
+  <!-- Finder -->
+  <section id="parts" class="py-16 sm:py-24">
+    <div class="wrap">
+      <div class="max-w-[60ch]">
+        <h2 class="h-section">Point to it, or search for it</h2>
+        <p class="mt-4 text-xl leading-relaxed">Not sure what a part is called? Choose the spot on the boat and we'll show what goes there.</p>
+      </div>
+      <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
+        <div>
+          <div class="lg:sticky lg:top-24">
+            <div class="relative overflow-hidden rounded-sm bg-deep">
+              <img src="assets/photos/deck-above.jpg" alt="A classic wooden runabout seen from above, from the bow back to the dashboard" width="1200" height="1438" class="block w-full" id="deck">
+              <div id="spots" class="absolute inset-0"></div>
+            </div>
+            <p class="mt-3 text-base">Photo for illustration.</p>
+          </div>
+        </div>
+        <div id="results">
+          <label for="q" class="mb-2 block font-semibold">Part name or number</label>
+          <div class="finder overflow-hidden rounded-sm border border-deep/45 bg-rule">
+          <div class="relative">
+            <svg class="icon pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-navy" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="q" type="search" class="field min-h-14 rounded-none border-0 pl-12" autocomplete="off" aria-describedby="count">
+          </div>
+          <div id="cats" class="grid grid-cols-2 gap-px border-t border-deep/45 xl:grid-cols-3" role="group" aria-label="Part categories"></div>
+          </div>
+          <div class="mt-7 flex min-h-11 flex-wrap items-center justify-between gap-x-6 scroll-mt-20 border-b-2 border-deep pb-2">
+            <p id="count" class="font-semibold" aria-live="polite"></p>
+            <button id="clear" type="button" class="min-h-11 underline underline-offset-4" hidden>Clear search</button>
+          </div>
+          <ul id="list"></ul>
+          <button id="more" type="button" class="btn mt-6 border border-deep hover:bg-deep hover:text-paper" hidden></button>
+          <div id="pages"></div>
+          <p class="mt-7 text-base leading-relaxed">Part names and numbers here are samples. Staff confirm price, availability and fit for every part.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Inquiry -->
+  <section id="ask" class="on-dark bg-navy text-paper">
+    <img src="assets/photos/hull.jpg" alt="Planked mahogany hull with chrome portholes" class="h-44 w-full object-cover object-[50%_40%] sm:h-64 lg:h-80" loading="lazy">
+    <div class="wrap grid gap-12 py-16 sm:py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+      <div>
+        <h2 class="h-section">Can't find your part?</h2>
+        <p class="mt-5 max-w-[46ch] text-xl leading-relaxed">Hard-to-find parts and special orders are what our staff do best. Tell us about the boat and describe what you need.</p>
+        <p class="mt-5 max-w-[46ch] text-xl leading-relaxed">A person checks every request. We confirm whether a part suits your boat before you order it.</p>
+        <p class="mt-8 text-xl">Rather talk it through?</p>
+        <a class="mt-1 inline-flex min-h-12 items-center gap-3 font-display text-3xl font-medium text-brass hover:text-paper" href="tel:+15073448024"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>507-344-8024</a>
+        <p class="mt-1">Monday to Friday, 9 a.m. to 4 p.m. Central</p>
+      </div>
+      <form id="askForm" novalidate class="off-dark rounded-sm bg-cream p-5 text-deep sm:p-8">
+        <div id="about" class="mb-6 flex items-start justify-between gap-4 border-l-4 border-brass bg-paper px-4 py-3" hidden>
+          <p><span class="font-semibold">Asking about:</span> <span id="aboutText"></span></p>
+          <button id="aboutClear" type="button" class="min-h-8 shrink-0 underline underline-offset-4">Remove</button>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="make" class="mb-1.5 block font-semibold">Boat make</label>
+            <input id="make" class="field" list="makes" autocomplete="off" aria-describedby="makeErr">
+            <datalist id="makes"><option>Chris-Craft</option><option>Century</option><option>Gar Wood</option><option>Hacker-Craft</option><option>Lyman</option><option>Riva</option></datalist>
+            <p id="makeErr" class="mt-1 text-base font-semibold text-error"></p>
+          </div>
+          <div>
+            <label for="model" class="mb-1.5 block font-semibold">Model <span class="font-normal">(if known)</span></label>
+            <input id="model" class="field" autocomplete="off">
+          </div>
+          <div>
+            <label for="year" class="mb-1.5 block font-semibold">Year <span class="font-normal">(if known)</span></label>
+            <input id="year" class="field" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="yearErr">
+            <p id="yearErr" class="mt-1 text-base font-semibold text-error"></p>
+          </div>
+          <div>
+            <label for="contact" class="mb-1.5 block font-semibold">Your email or phone</label>
+            <input id="contact" class="field" autocomplete="off" aria-describedby="contactErr">
+            <p id="contactErr" class="mt-1 text-base font-semibold text-error"></p>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="part" class="mb-1.5 block font-semibold">Describe the part</label>
+            <textarea id="part" class="field min-h-32 py-3" aria-describedby="partHelp partErr"></textarea>
+            <p id="partHelp" class="mt-1 text-base">Where it sits on the boat, its size, and any numbers stamped on it all help.</p>
+            <p id="partErr" class="mt-1 text-base font-semibold text-error"></p>
+          </div>
+        </div>
+        <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <button class="btn bg-mahogany text-paper hover:bg-deep">Review my request</button>
+          <button id="example" type="button" class="min-h-11 underline underline-offset-4">Fill in an example</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Catalog -->
+  <section id="catalog" class="py-16 sm:py-24">
+    <div class="wrap grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+      <div>
+        <h2 class="h-section">Prefer the printed catalog?</h2>
+        <p class="mt-5 max-w-[46ch] text-xl leading-relaxed">The full 2026 catalog is still here to download, print and mark up. You can also open just the page you need.</p>
+        <a class="btn mt-7 bg-mahogany text-paper hover:bg-deep" href="https://www.classicboatconnection.com/classicboatconnectioncatalog.pdf"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download the 2026 catalog (PDF)</a>
+        <p class="mt-5"><a class="underline underline-offset-4" href="https://www.classicboatconnection.com/fax_order_form.pdf">Fax and mail order form (PDF)</a></p>
+      </div>
+      <ol id="pageList" class="grid content-start gap-x-10 border-t border-rule sm:grid-cols-2"></ol>
+    </div>
+  </section>
+</main>
+
+<footer id="contact" class="on-dark scroll-mt-20 bg-deep text-paper">
+  <div class="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr]">
+    <div>
+      <p class="font-display text-3xl font-medium">Classic Boat Connection, LLC</p>
+      <address class="mt-3 not-italic leading-relaxed">1044 South Victory Dr., Suite 100<br>Mankato, MN 56001 USA</address>
+      <p class="mt-3">Shipping supply orders. No local order pickups.</p>
+    </div>
+    <div class="grid content-start justify-items-start gap-1">
+      <p>Phone <a class="inline-block py-1 underline underline-offset-4" href="tel:+15073448024">507-344-8024</a></p>
+      <p class="py-1">Fax 507-344-8056</p>
+      <p><a class="inline-block break-all py-1 underline underline-offset-4" href="mailto:mail@classicboatconnection.com">mail@classicboatconnection.com</a></p>
+    </div>
+    <p class="leading-relaxed">Monday to Friday<br>9 a.m. to 4 p.m. Central<br>Visa and MasterCard accepted</p>
+  </div>
+  <div class="border-t border-paper/20"><p class="wrap py-6 text-base leading-relaxed">Unofficial design concept, designed and built by MossByte Agency. It isn't connected to live stock, orders or payments. Boat makers' names belong to their owners. The current website is <a class="underline" href="https://www.classicboatconnection.com/">classicboatconnection.com</a>.</p></div>
+</footer>
+
+<dialog id="review" aria-labelledby="reviewTitle" class="m-auto max-h-[90dvh] w-[min(640px,calc(100%-2rem))] overflow-y-auto rounded-sm bg-cream p-6 text-deep sm:p-9">
+  <h2 id="reviewTitle" tabindex="-1" autofocus class="text-3xl outline-none">Ready for the staff to check</h2>
+  <p class="mt-3 leading-relaxed">On the finished site this goes straight to the Classic Boat Connection team. In this concept nothing is sent.</p>
+  <dl id="summary" class="mt-6 border-t border-rule"></dl>
+  <div class="mt-7 flex flex-wrap items-center gap-3">
+    <button id="copy" type="button" class="btn bg-mahogany text-paper hover:bg-deep"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy request</span></button>
+    <button id="edit" type="button" class="btn px-3 underline underline-offset-4">Edit request</button>
+  </div>
+</dialog>
+<script src="app.js?v=7"></script>
+</body>
+</html>
