@@ -19,7 +19,7 @@ const CATS = [
   { id: 'fast', name: 'Screws and bolts' },
   { id: 'flags', name: 'Flags, decals and hats' }
 ];
-// First two digits of the sample number = catalog page
+// Demo IDs are invented. Their first two digits are the real catalog page
 const PARTS = [
   ['S-1501', 'deck', 'Bow and stern flag poles', 'staff flagpole'],
   ['S-1502', 'deck', 'Bow chocks', 'fairlead rope line'],
@@ -137,6 +137,7 @@ function wordScore(q, list) {
   return best;
 }
 function score(query, name, extra, number) {
+  query = query.replace(/\bdemo\s*id\b/i, '');
   const digits = query.toLowerCase().replace(/[^a-z0-9]/g, '');
   if (number && /^s?\d{2,4}$/.test(digits)) return number.replace(/\D/g, '').startsWith(digits.replace('s', '')) ? 50 : 0;
   let qs = words(query).map(stem);
@@ -181,7 +182,7 @@ function render() {
     <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 border-b border-rule py-4">
       <div>
         <h3 class="text-xl leading-snug">${highlight(p.name, state.q)}</h3>
-        <p class="mt-1 flex flex-wrap gap-x-5 text-base"><span>No. ${highlight(p.no, state.q)}</span><a class="inline-flex items-center gap-1.5 text-navy underline underline-offset-4" href="${esc(pageUrl(p.page))}"><svg class="icon" aria-hidden="true"><use href="#i-page"/></svg>Catalog page ${p.page}</a></p>
+        <p class="mt-1 flex flex-wrap gap-x-5 text-base"><span>Demo ID ${highlight(p.no, state.q)}</span><a class="inline-flex items-center gap-1.5 text-navy underline underline-offset-4" href="${esc(pageUrl(p.page))}"><svg class="icon" aria-hidden="true"><use href="#i-page"/></svg>Catalog page ${p.page}</a></p>
       </div>
       <button type="button" class="btn min-h-11 border border-mahogany px-4 text-base text-mahogany hover:bg-mahogany hover:text-paper" data-ask="${p.no}" aria-label="Ask about ${esc(p.name)}">Ask about it</button>
     </li>`).join('');
@@ -224,7 +225,7 @@ function openSuggest() {
   const hits = hero.value.trim() ? searchParts(hero.value).slice(0, 5) : [];
   if (!hits.length) return closeSuggest();
   active = -1; hero.removeAttribute('aria-activedescendant');
-  box.innerHTML = hits.map((p, i) => `<li id="s${i}" role="option" aria-selected="false" data-no="${p.no}" class="flex min-h-12 cursor-pointer items-center justify-between gap-4 border-b border-rule px-4 py-2 last:border-0 hover:bg-[#F1E4C4]"><span>${highlight(p.name, hero.value)}</span><span class="shrink-0 text-base">${p.no}</span></li>`).join('');
+  box.innerHTML = hits.map((p, i) => `<li id="s${i}" role="option" aria-selected="false" data-no="${p.no}" class="flex min-h-12 cursor-pointer items-center justify-between gap-4 border-b border-rule px-4 py-2 last:border-0 hover:bg-[#F1E4C4]"><span>${highlight(p.name, hero.value)}</span><span class="shrink-0 text-base">Demo ID ${p.no}</span></li>`).join('');
   box.classList.add('open'); hero.setAttribute('aria-expanded', 'true');
 }
 function goSearch(q) {
@@ -249,7 +250,7 @@ $('heroSearch').addEventListener('submit', e => { e.preventDefault(); goSearch(a
 
 /* ---------- Request to staff ---------- */
 let about = null;
-function setAbout(p) { about = p; $('about').hidden = !p; $('aboutText').innerHTML = p ? `${esc(p.name)}, <span class="whitespace-nowrap">no. ${p.no}</span>` : ''; }
+function setAbout(p) { about = p; $('about').hidden = !p; $('aboutText').innerHTML = p ? `${esc(p.name)}, <span class="whitespace-nowrap">Demo ID ${p.no}</span>` : ''; }
 function askAbout(p) { setAbout(p); check('part', true); (innerWidth < 1024 ? $('askForm') : $('ask').querySelector('h2')).scrollIntoView(); $('make').focus({ preventScroll: true }); }
 $('aboutClear').addEventListener('click', () => { setAbout(null); $('part').focus(); });
 
@@ -273,7 +274,7 @@ for (const id in RULES) {
 }
 const summary = () => [
   ['Boat', [$('year').value, $('make').value, $('model').value].map(s => s.trim()).filter(Boolean).join(' ')],
-  ['Part', about ? `${about.name}, no. ${about.no} (catalog page ${about.page})` : ''],
+  ['Part', about ? `${about.name}, Demo ID ${about.no} (catalog page ${about.page})` : ''],
   ['Description', $('part').value.trim()],
   ['Reply to', $('contact').value.trim()],
   ['Fit', 'Staff to confirm before any order'],
